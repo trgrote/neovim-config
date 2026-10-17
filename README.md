@@ -522,9 +522,16 @@ tree has child nodes to expand. See its own README.
 ## Wiki data
 
 This repo is only the *config*. The actual wiki content lives separately
-at `~/vimwiki/mwl/` (configured in `lua/plugins/wiki.lua`) and isn't part
-of this repository - back it up / sync it independently (e.g. its own git
-repo, or a sync tool) when moving to a new machine.
+(e.g. `~/vimwiki/mwl/`, `~/vimwiki/improv/`) and isn't part of this
+repository - back it up / sync it independently (e.g. its own git repo,
+or a sync tool) when moving to a new machine.
+
+Which wikis vimwiki knows about is machine-specific. Copy
+`lua/vimwiki/wiki-list.lua.example` to `lua/vimwiki/wiki-list.lua`
+(gitignored) and list each wiki's path there; `lua/plugins/wiki.lua`
+loads it as `vim.g.vimwiki_list`. Without it, vimwiki falls back to its
+built-in default wiki at `~/vimwiki/`. Wikis are numbered in list order,
+so e.g. `:2VimwikiIndex` / `:2Diary` open the second one.
 
 ## Layout
 
