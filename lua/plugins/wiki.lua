@@ -35,6 +35,10 @@ return {
 			vim.keymap.set("n", "<Leader>ww", "<Nop>")
 			vim.keymap.set("n", "<Leader>w<Leader>w", "<Nop>")
 			vim.keymap.set("n", "<Leader>wt", "<Nop>")
+			vim.keymap.set("n", "<Leader>wi", "<Nop>")
+			vim.keymap.set("n", "<Leader>wh", "<Nop>")
+			vim.keymap.set("n", "<Leader>whh", "<Nop>")
+			vim.keymap.set("n", "<Leader>w<Leader>i", "<Nop>")
 		end,
 		config = function()
 			-- calendar-vim (a vimscript plugin) calls this by name via
@@ -50,6 +54,9 @@ return {
 			vim.api.nvim_create_user_command("Diary", function(opts)
 				vim.cmd(opts.count .. "VimwikiMakeDiaryNote")
 			end, { count = 0, desc = "Open today's diary entry" })
+
+			vim.keymap.set("n", "<Leader>vwh", "<Cmd>VimwikiIndex<CR>", { desc = "Vimwiki: open home file" })
+			vim.keymap.set("n", "<Leader>vwd", "<Cmd>VimwikiMakeDiaryNote<CR>", { desc = "Vimwiki: open today's diary" })
 		end,
 	},
 
