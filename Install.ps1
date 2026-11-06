@@ -19,6 +19,8 @@
     Installs and activates a Nerd Font (JetBrainsMono NF) for terminal icons,
     and installs Neovide (a standalone GUI client for this config), skipping
     each if already installed.
+    Optionally installs Strawberry Perl (so `K` on a word in a Perl buffer can
+    run perldoc) after an explicit y/N prompt; skipped if perldoc is on PATH.
     It clones this repo into %LOCALAPPDATA%\nvim if it isn't already there,
     fixes the sqlformat.exe PATH gap, points the tree-sitter CLI at gcc (CC),
     and finishes by running Neovim headlessly to bootstrap lazy.nvim, restore
@@ -186,6 +188,30 @@ function Install-WingetPackage {
 	}
 }
 
+# Optional: vim-perl sets keywordprg to "perldoc -f", so `K` in a Perl buffer
+# needs perldoc on PATH. Git for Windows bundles a perl.exe (so checking for
+# "perl" would always pass) but its perldoc lives off-PATH in usr\bin\core_perl,
+# so check for perldoc itself. Gated behind a prompt since it's a sizable
+# install that only matters if you edit Perl.
+function Install-StrawberryPerl {
+	if (Get-Command perldoc -ErrorAction SilentlyContinue) {
+		Write-Skip "Strawberry Perl (perldoc already on PATH)"
+		return
+	}
+
+	$reply = Read-Host "Install Strawberry Perl (provides perldoc for 'K' in Perl buffers)? [y/N]"
+	if ($reply -notmatch '^[Yy]') {
+		Write-Host "    skipping Strawberry Perl - 'K' in Perl buffers won't work until perldoc is on PATH." -ForegroundColor DarkGray
+		return
+	}
+
+	Write-Step "Installing Strawberry Perl (StrawberryPerl.StrawberryPerl)"
+	winget install -e --id StrawberryPerl.StrawberryPerl --accept-source-agreements --accept-package-agreements
+	if ($LASTEXITCODE -ne 0) {
+		Write-Warning "winget install for StrawberryPerl.StrawberryPerl exited with code $LASTEXITCODE - continuing, but check the output above."
+	}
+}
+
 $NerdFontFamily = "JetBrainsMono NF"
 $NerdFontWingetId = "DEVCOM.JetBrainsMonoNerdFont"
 
@@ -328,6 +354,8 @@ Update-SessionPath
 Set-TreesitterCompiler
 
 Install-WingetPackage -Id "Neovide.Neovide" -CheckCommand "neovide" -Label "Neovide"
+
+Install-StrawberryPerl
 
 Update-SessionPath
 
