@@ -297,6 +297,24 @@ Get a token from
 these set, `:NewJiraTicket` just prints a reminder and does nothing - the
 rest of the config is unaffected.
 
+The generated page includes:
+
+- the issue's summary, description (or `*no description*`) and link;
+- a `- Linked Tickets:` list of every issue linked to it (any project, any
+  link type), plus any other issue key mentioned in the summary (e.g.
+  `ITS-25519 ...`) that exists in Jira;
+- a `### <KEY>` section per linked issue with its link and description,
+  followed by one `#### <form name>` block per *submitted* Jira Form on
+  that issue. Each answered question renders as `**<question>**` on one
+  line and the answer below it; help text, unanswered questions and
+  sections hidden by the form's conditions are left out.
+
+Linked issues are not followed any further (their own links are ignored).
+Forms are read through the Jira Forms REST API on `api.atlassian.com`
+(read-only, same credentials). If a linked issue or its forms can't be
+fetched, `:NewJiraTicket` warns, keeps the link in the list, leaves out
+what it couldn't read and still creates the page.
+
 ## Session management
 
 Backed by [`rmagatti/auto-session`](https://github.com/rmagatti/auto-session)
