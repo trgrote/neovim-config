@@ -124,12 +124,23 @@ function M.get_linked_keys(issue, own_key, summary)
 	return keys
 end
 
--- Builds the "### KEY" section for one linked issue: URL, description and
+-- Returns the "- Reporter: <name>" bullet for an issue's fields, or nil when
+-- Jira has no reporter (anonymous portal request, deleted user, or the field
+-- is hidden on that project).
+function M.find_reporter_line(fields)
+	local reporter = (fields or {}).reporter
+	if type(reporter) ~= "table" or not reporter.displayName or reporter.displayName == "" then
+		return nil
+	end
+	return "- Reporter: " .. reporter.displayName
+end
+
+-- Builds the "### KEY" section for one linked issue: URL, reporter, description and
 -- one block per submitted form. Returns lines, or nil plus an error message
 -- if the issue itself could not be fetched (status is passed through so a
 -- 404 on a summary-derived key can be told apart from a real failure).
 function M.build_linked_ticket_lines(host, key, forms_context)
-	local issue, err, status = M.fetch_jira_issue(host, key, "summary,description")
+	local issue, err, status = M.fetch_jira_issue(host, key, "summary,description,reporter")
 	if not issue then
 		return nil, err, status
 	end
@@ -137,8 +148,12 @@ function M.build_linked_ticket_lines(host, key, forms_context)
 	local lines = {
 		"### " .. key,
 		string.format("- https://%s/browse/%s", host, key),
-		"",
 	}
+	local reporter_line = M.find_reporter_line(issue.fields)
+	if reporter_line then
+		table.insert(lines, reporter_line)
+	end
+	table.insert(lines, "")
 	local description_lines = adf.doc_to_lines_safe((issue.fields or {}).description or {})
 	if #description_lines > 0 then
 		vim.list_extend(lines, description_lines)
@@ -185,7 +200,16 @@ end
 -- sync. The header/description part is built directly since its shape
 -- differs from the plain-text skeleton, and Jira-sourced text can contain
 -- characters that would break a substitute-based approach.
-function M.build_jira_ticket_lines(key, summary, url, description_lines, host, link_keys, linked_sections)
+function M.build_jira_ticket_lines(
+	key,
+	summary,
+	url,
+	reporter_line,
+	description_lines,
+	host,
+	link_keys,
+	linked_sections
+)
 	local template = vim.fn.readfile(util.skeleton_path())
 	local date_idx = nil
 	for i, line in ipairs(template) do
@@ -229,6 +253,9 @@ function M.build_jira_ticket_lines(key, summary, url, description_lines, host, l
 		string.format("- Creation Time: **%s**", creation_time),
 		string.format("- %s", url),
 	}
+	if reporter_line then
+		table.insert(lines, reporter_line)
+	end
 	if #link_keys > 0 then
 		table.insert(lines, "- Linked Tickets:")
 		for _, link_key in ipairs(link_keys) do
@@ -270,7 +297,7 @@ function M.make_ticket_from_jira(url)
 		return
 	end
 
-	local issue, err = M.fetch_jira_issue(host, key, "summary,description,issuelinks")
+	local issue, err = M.fetch_jira_issue(host, key, "summary,description,issuelinks,reporter")
 	if not issue then
 		vim.notify("NewJiraTicket: " .. err, vim.log.levels.WARN)
 		return
@@ -288,7 +315,16 @@ function M.make_ticket_from_jira(url)
 	util.insert_ticket_link(key, summary, ticket_link_path)
 
 	vim.fn.writefile(
-		M.build_jira_ticket_lines(key, summary, url, description_lines, host, link_keys, linked_sections),
+		M.build_jira_ticket_lines(
+			key,
+			summary,
+			url,
+			M.find_reporter_line(fields),
+			description_lines,
+			host,
+			link_keys,
+			linked_sections
+		),
 		ticket_file
 	)
 	vim.cmd("edit ./" .. ticket_file)

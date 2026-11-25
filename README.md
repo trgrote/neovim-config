@@ -300,10 +300,11 @@ rest of the config is unaffected.
 The generated page includes:
 
 - the issue's summary, description (or `*no description*`) and link;
+- a `- Reporter: <name>` line (left out when Jira has no reporter);
 - a `- Linked Tickets:` list of every issue linked to it (any project, any
   link type), plus any other issue key mentioned in the summary (e.g.
   `ITS-25519 ...`) that exists in Jira;
-- a `### <KEY>` section per linked issue with its link and description,
+- a `### <KEY>` section per linked issue with its link, reporter and description,
   followed by one `#### <form name>` block per *submitted* Jira Form on
   that issue. Each answered question renders as `**<question>**` on one
   line and the answer below it; help text, unanswered questions and
