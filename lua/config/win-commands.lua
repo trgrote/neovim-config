@@ -13,10 +13,17 @@ vim.api.nvim_create_user_command("ShowInExplorer", function()
 		return
 	end
 
-	-- /select, and the quoted path must form a single argument with no
-	-- space in between, or explorer opens the path instead of selecting it.
+	-- /select, and the path must form a single argument with no space in
+	-- between, or explorer opens the path instead of selecting it. Pass an
+	-- argv list rather than a string so it bypasses 'shell': under PowerShell
+	-- (see terminal.lua) the comma splits the string into an array.
+	--
+	-- Launch through `cmd /c start` rather than running explorer.exe directly:
+	-- jobstart() always spawns with SW_HIDE, and explorer honors that, so its
+	-- window is created invisible. `start` launches it with a normal show state.
+	-- The empty "" is start's window-title argument.
 	local winpath = path:gsub("/", "\\")
-	vim.fn.jobstart(string.format('explorer.exe /select,"%s"', winpath), { detach = true })
+	vim.fn.jobstart({ "cmd.exe", "/c", "start", "", "explorer.exe", "/select," .. winpath }, { detach = true })
 end, {})
 
 -- Open a PowerShell instance in the current buffer's directory. An optional
