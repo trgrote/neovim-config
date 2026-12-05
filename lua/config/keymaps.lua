@@ -7,6 +7,10 @@ end
 
 map("n", "Y", "y$")
 
+-- Helix-style line start/end
+map({ "n", "x", "o" }, "gh", "0", { desc = "Line start" })
+map({ "n", "x", "o" }, "gl", "$", { desc = "Line end" })
+
 -- Strip trailing whitespace, preserving the exact cursor position
 map("n", "<Leader>s", function()
 	local view = vim.fn.winsaveview()
